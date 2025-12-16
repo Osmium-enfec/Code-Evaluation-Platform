@@ -1,0 +1,41 @@
+# FastAPI & Web
+fastapi==0.104.1
+uvicorn[standard]==0.24.0
+pydantic==2.5.0
+pydantic-settings==2.1.0
+python-multipart==0.0.6
+
+# Database
+sqlalchemy==2.0.23
+alembic==1.13.0
+psycopg2-binary==2.9.9
+
+# Task Queue & Async
+celery==5.3.4
+redis==5.0.1
+
+# GitHub Integration
+httpx==0.25.2
+requests==2.31.0
+
+# Cloud/Storage
+boto3==1.29.7
+python-dotenv==1.0.0
+
+# Docker
+docker==6.1.0
+
+# Data Validation
+email-validator==2.1.0
+
+# Testing
+pytest==7.4.3
+pytest-asyncio==0.21.1
+pytest-cov==4.1.0
+pytest-mock==3.12.0
+
+# Development
+black==23.12.0
+flake8==6.1.0
+isort==5.13.2
+mypy==1.7.1
