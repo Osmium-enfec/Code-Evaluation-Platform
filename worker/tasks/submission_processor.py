@@ -73,15 +73,55 @@ def process_submission(submission_id: str) -> dict:
                 memory_limit_mb=submission.repository.max_memory_mb,
             )
 
-            result = sandbox.run(
-                repo_path,
-                submission.repository.test_command,
-            )
+            # If specific test files are requested, run each individually to avoid module conflicts
+            if submission.test_files:
+                all_results = []
+                combined_stdout = ""
+                combined_stderr = ""
+                total_passed = 0
+                total_tests = 0
+                all_test_results = []
 
-            # Parse test results from pytest output
-            test_results, passed, total = ScoringEngine.parse_pytest_output(
-                result.get("test_output", ""),
-            )
+                for test_file in submission.test_files:
+                    # Run each test file individually to avoid pytest module conflicts
+                    # Use -s to capture print output from tests (for reports)
+                    test_command = f"pytest {test_file} -v -s"
+                    result = sandbox.run(repo_path, test_command)
+
+                    # Parse test results from pytest output
+                    test_results, passed, total = ScoringEngine.parse_pytest_output(
+                        result.get("test_output", ""),
+                    )
+
+                    combined_stdout += f"\n{'='*60}\nTest File: {test_file}\n{'='*60}\n{result.get('stdout', '')}"
+                    if result.get('stderr'):
+                        combined_stderr += f"\nTest File: {test_file}\n{result.get('stderr', '')}"
+
+                    total_passed += passed
+                    total_tests += total
+                    all_test_results.extend(test_results)
+
+                passed = total_passed
+                total = total_tests
+                result = {
+                    "stdout": combined_stdout,
+                    "stderr": combined_stderr,
+                    "test_output": combined_stdout,
+                    "exit_code": 0 if passed == total else 1,
+                    "duration": 0,
+                }
+                test_results = all_test_results
+            else:
+                # Run all tests with the repository's test command
+                result = sandbox.run(
+                    repo_path,
+                    submission.repository.test_command,
+                )
+
+                # Parse test results from pytest output
+                test_results, passed, total = ScoringEngine.parse_pytest_output(
+                    result.get("test_output", ""),
+                )
 
             # Calculate score
             score = ScoringEngine.calculate_score(passed, total)

@@ -96,6 +96,23 @@ services:
       - /var/run/docker.sock:/var/run/docker.sock
     command: celery -A worker.celery worker --loglevel=info --pool=prefork --without-mingle --without-gossip
 
+  # Frontend Service
+  frontend:
+    build:
+      context: .
+      dockerfile: docker/frontend.Dockerfile
+    container_name: code-eval-frontend
+    ports:
+      - "3000:3000"
+    depends_on:
+      - api
+    environment:
+      VITE_API_URL: http://api:8000
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+    command: npm run dev
+
 volumes:
   postgres_data:
   minio_data:

@@ -1,6 +1,6 @@
 """Submission API schemas."""
 from pydantic import BaseModel, validator
-from typing import Optional
+from typing import Optional, Any, List
 from datetime import datetime
 from enum import Enum
 
@@ -14,12 +14,20 @@ class SubmissionStatusEnum(str, Enum):
     TIMEOUT = "timeout"
 
 
+class TestResultItem(BaseModel):
+    """Individual test result."""
+    test_name: str
+    passed: bool
+    error: Optional[str] = None
+
+
 class SubmissionCreate(BaseModel):
     """Schema for creating a new submission."""
     repository_id: str
     submission_url: str  # GitHub clone URL
     branch: str = "main"
     commit_sha: Optional[str] = None
+    test_files: Optional[List[str]] = None  # Specific test files to run
 
     @validator("submission_url")
     def validate_url(cls, v: str) -> str:
@@ -41,6 +49,9 @@ class SubmissionResponse(BaseModel):
     passed_tests: Optional[int]
     total_tests: Optional[int]
     error_message: Optional[str]
+    test_results: Optional[List[TestResultItem]] = None
+    stdout: Optional[str] = None
+    stderr: Optional[str] = None
     created_at: datetime
     updated_at: datetime
 
@@ -52,3 +63,4 @@ class SubmissionListResponse(BaseModel):
     """Schema for listing multiple submissions."""
     total: int
     submissions: list[SubmissionResponse]
+

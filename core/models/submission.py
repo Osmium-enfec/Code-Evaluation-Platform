@@ -1,5 +1,5 @@
 """Submission model for tracking code submissions and their evaluation status."""
-from sqlalchemy import Column, String, DateTime, Integer, Text, ForeignKey, Float, Enum
+from sqlalchemy import Column, String, DateTime, Integer, Text, ForeignKey, Float, Enum, JSON
 from sqlalchemy.orm import relationship
 from datetime import datetime
 from enum import Enum as PyEnum
@@ -35,6 +35,7 @@ class Submission(Base):
     submission_url = Column(String(255), nullable=False)
     branch = Column(String(255), default="main")
     commit_sha = Column(String(40), nullable=True)  # Git commit hash
+    test_files = Column(JSON, nullable=True)  # List of specific test files to run
     status = Column(Enum(SubmissionStatus),
                     default=SubmissionStatus.QUEUED, index=True)
 

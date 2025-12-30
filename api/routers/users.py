@@ -1,12 +1,30 @@
 """User management endpoints."""
 from fastapi import APIRouter, Depends, HTTPException, status
 from sqlalchemy.orm import Session
+from typing import List
 
 from api.schemas import UserCreate, UserResponse
 from api.dependencies import get_db
 from core.models import User
 
 router = APIRouter(prefix="/users", tags=["users"])
+
+
+@router.get("", response_model=List[UserResponse])
+async def list_users(
+    db: Session = Depends(get_db),
+) -> List[UserResponse]:
+    """
+    Get all users.
+
+    Args:
+        db: Database session
+
+    Returns:
+        List of all users
+    """
+    users = db.query(User).all()
+    return users
 
 
 @router.post("", response_model=UserResponse, status_code=status.HTTP_201_CREATED)
